@@ -1,2 +1,3 @@
 1
 sudo apt update && sudo apt install -y open-vm-tools-desktop && reboot
+sudo apt update && sudo apt install -y open-vm-tools-desktop && sudo reboot
