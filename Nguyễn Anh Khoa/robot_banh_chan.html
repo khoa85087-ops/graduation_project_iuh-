@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vì sao robot chân-bánh đứng được?</title>
+<style>
+  :root{--fg:#1f2937;--mu:#6b7280;--bd:#d1d5db;--bg:#ffffff;--card:#f9fafb;--pr:#2563eb;}
+  @media (prefers-color-scheme: dark){:root{--fg:#e5e7eb;--mu:#9ca3af;--bd:#374151;--bg:#111827;--card:#1f2937;}}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;font-size:16px}
+  main{max-width:760px;margin:0 auto;padding:24px 18px 48px}
+  h1{font-size:1.5rem;margin:0 0 12px}
+  h2{font-size:1.15rem;margin:28px 0 8px}
+  .punch{font-size:1.08rem;font-weight:600;border-left:4px solid var(--pr);padding:6px 12px;background:var(--card);border-radius:4px}
+  .box{border:1px solid var(--bd);border-radius:10px;padding:12px;background:var(--card);margin:16px 0}
+  .ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:13px;color:var(--mu);padding-bottom:8px;border-bottom:1px solid var(--bd)}
+  button{font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--pr)}
+  input{accent-color:var(--pr)}
+  canvas{width:100%;height:280px;display:block}
+  #info{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--mu)}
+  .hint{font-size:14px;color:var(--mu)}
+  .chain{font-family:ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--bd);padding:8px 12px;border-radius:6px;font-size:14px}
+  .note{font-size:14px;color:var(--mu);border-top:1px dashed var(--bd);padding-top:10px;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Vì sao robot chân-bánh đứng được?</h1>
+
+<p class="punch">Cái gối không làm robot đứng được. Gối chỉ chỉnh độ cao và gồng chịu sức nặng. Thứ giữ robot không ngã là bánh xe: nó liên tục lăn tới lui để luôn nằm ngay dưới trọng tâm.</p>
+
+<p>Thử dựng một cây chổi thẳng đứng trên lòng bàn tay. Chổi nghiêng về phía nào thì tay bạn đưa về phía đó để đỡ lại. Bánh xe của robot làm đúng việc của bàn tay. Còn cái gối giống đầu gối của bạn khi đứng trên ván trượt: hạ thấp hay đứng cao là việc của gối, nhưng không ngã là nhờ ván chạy kịp dưới chân.</p>
+
+<div class="box">
+  <div class="ctrl">
+    <label>Gập gối (chiều cao) <input id="knee" type="range" min="0" max="100" value="45"></label>
+    <label><input id="bal" type="checkbox" checked> Bánh xe tự cân bằng</label>
+    <button id="push">Đẩy nhẹ</button>
+    <button id="reset">Đặt lại</button>
+  </div>
+  <canvas id="c"></canvas>
+  <div id="info"></div>
+</div>
+<p class="hint">Thử: tắt ô "Bánh xe tự cân bằng" rồi bấm "Đẩy nhẹ": robot ngã ngay, dù gối vẫn được giữ cứng.</p>
+
+<h2>Cơ chế thật</h2>
+<p><b>Gối và dây curoa giữ dáng chân.</b> Sức nặng thân robot luôn muốn bẻ gập gối lại. Động cơ ở hông (cục đen–xanh lá) kéo dây curoa xuống puli ở gối, tạo lực xoắn để giữ góc gối đứng yên. Gối càng gập thì càng lệch ra khỏi đường thẳng nối hông với bánh, nên gối phải gồng càng mạnh. Con số dưới hình thể hiện điều này. Người ta đặt động cơ trên hông rồi dùng curoa kéo xuống để cẳng chân nhẹ, dễ vung nhanh. Đổi lại, dây hơi đàn hồi nên gối kém cứng hơn so với gắn động cơ thẳng vào gối.</p>
+<p><b>Bánh xe giữ thăng bằng.</b> Cảm biến nghiêng (IMU, một con chip đo góc nghiêng và tốc độ nghiêng) đo hàng trăm lần mỗi giây. Thân nghiêng về trước thì động cơ bánh lăn về trước để bánh chạy lại dưới trọng tâm. Đây là bài toán <b>con lắc ngược</b>, cùng nguyên lý với xe Segway.</p>
+<p>Bạn có thể tự kiểm chứng: xem video robot này đứng yên, bánh xe luôn nhúc nhích tới lui một chút chứ không bao giờ đứng im hẳn.</p>
+<p class="chain">Thân nghiêng → IMU phát hiện → bánh lăn về phía nghiêng → bánh về lại dưới trọng tâm → robot đứng.<br>Gối (qua curoa) chỉ quyết định robot đứng cao hay thấp.</p>
+
+<p class="note">Lưu ý: từ ảnh, động cơ bánh được đoán là nằm trong moay-ơ bánh xe (động cơ gắn trong lõi bánh). Nếu thật ra dây curoa chạy thẳng xuống bánh thì động cơ hông chính là động cơ bánh, và kết luận vẫn giữ nguyên: thăng bằng đến từ bánh lăn. Phần mô phỏng là mô hình đơn giản hóa (coi robot là một con lắc ngược cứng, khối lượng ~4 kg), chỉ để minh họa nguyên lý.</p>
+</main>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const kneeEl=document.getElementById('knee'),balEl=document.getElementById('bal'),info=document.getElementById('info');
+const l=0.15,r=0.04,g=9.8,S=560,M=4;
+let th,thd,x,v,fallen,wheelRot;
+function reset(){th=0;thd=0;x=0;v=0;fallen=false;wheelRot=0;}
+reset();
+document.getElementById('reset').onclick=reset;
+document.getElementById('push').onclick=()=>{if(!fallen)thd+=0.9;};
+function geom(){const k=kneeEl.value/100;const H=2*l*Math.cos(0.15+k*1.0);const dx=Math.sqrt(Math.max(0,l*l-(H/2)**2));return {H,dx,L:H+0.06};}
+function col(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';}
+function step(dt){
+  const {L}=geom();let a=0;
+  if(balEl.checked&&!fallen){const tr=Math.max(-0.25,Math.min(0.25,-(0.15*x+0.35*v)));a=Math.max(-15,Math.min(15,30*(th-tr)+6*thd));}
+  else if(!fallen){a=-v*2;}
+  if(!fallen){const thdd=(g*Math.sin(th)-a*Math.cos(th))/L;thd+=thdd*dt;th+=thd*dt;v+=a*dt;x+=v*dt;
+    if(Math.abs(th)>1.25){fallen=true;th=Math.sign(th)*1.25;}}
+  wheelRot+=v*dt/r;
+}
+function draw(){
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,Hc=280;
+  cv.width=W*dpr;cv.height=Hc*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hc);
+  const fg=col('--fg'),mu=col('--mu'),pr='#2563eb',gr='#16a34a',bd=col('--bd'),bg=col('--bg');
+  const gy=Hc-20;let sx=W/2+x*S;sx=((sx%W)+W)%W;
+  ctx.strokeStyle=bd;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();
+  const {H,dx}=geom();const ax=sx,ay=gy-r*S;
+  const P=(px,py)=>{const c=Math.cos(th),s=Math.sin(th);return [ax+(px*c+py*s)*S,ay-(-px*s+py*c)*S];};
+  const hip=P(0,H),knee=P(-dx,H/2),com=P(0,H+0.06);
+  const corners=[[-0.07,H-0.02],[0.07,H-0.02],[0.07,H+0.12],[-0.07,H+0.12]].map(p=>P(...p));
+  ctx.fillStyle='rgba(37,99,235,0.18)';ctx.strokeStyle=pr;ctx.lineWidth=2;ctx.beginPath();
+  corners.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle=gr;ctx.lineWidth=1.5;ctx.setLineDash([5,3]);
+  const off=0.012,nx=knee[1]-hip[1],ny=-(knee[0]-hip[0]),nn=Math.hypot(nx,ny)||1;
+  [1,-1].forEach(sg=>{ctx.beginPath();ctx.moveTo(hip[0]+sg*nx/nn*off*S,hip[1]+sg*ny/nn*off*S);ctx.lineTo(knee[0]+sg*nx/nn*off*S,knee[1]+sg*ny/nn*off*S);ctx.stroke();});
+  ctx.setLineDash([]);
+  ctx.strokeStyle=fg;ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...hip);ctx.lineTo(...knee);ctx.lineTo(ax,ay);ctx.stroke();
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(...hip,0.022*S,0,7);ctx.fill();
+  ctx.strokeStyle=gr;ctx.lineWidth=3;ctx.beginPath();ctx.arc(...knee,0.014*S,0,7);ctx.stroke();
+  ctx.fillStyle=mu;ctx.beginPath();ctx.arc(ax,ay,r*S,0,7);ctx.fill();
+  ctx.strokeStyle=bg;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+Math.cos(wheelRot)*r*S*0.9,ay+Math.sin(wheelRot)*r*S*0.9);ctx.stroke();
+  ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(...com,5,0,7);ctx.fill();
+  ctx.strokeStyle='#dc2626';ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...com);ctx.lineTo(com[0],gy);ctx.stroke();ctx.setLineDash([]);
+  ctx.font='12px sans-serif';ctx.fillStyle=gr;ctx.fillText('động cơ hông',hip[0]+16,hip[1]+4);
+  ctx.fillText('dây curoa',(hip[0]+knee[0])/2-70,(hip[1]+knee[1])/2);
+  ctx.fillStyle=fg;ctx.fillText('gối',knee[0]-24,knee[1]+4);
+  ctx.fillStyle='#dc2626';ctx.fillText('trọng tâm',com[0]+8,com[1]-8);
+  ctx.fillStyle=mu;ctx.fillText('bánh xe (có động cơ)',ax+r*S+6,ay+4);
+  if(fallen){ctx.fillStyle='#dc2626';ctx.font='bold 14px sans-serif';ctx.fillText('NGÃ! Bấm "Đặt lại"',12,22);}
+  info.textContent=`Chiều cao hông: ${(H*100).toFixed(0)} cm | Gối lệch: ${(dx*100).toFixed(1)} cm → gối phải gồng ≈ ${(M*g*dx).toFixed(1)} N·m | Nghiêng: ${(th*57.3).toFixed(1)}°`;
+}
+let last=performance.now();
+function loop(t){const dt=Math.min(0.03,(t-last)/1000);last=t;for(let i=0;i<10;i++)step(dt/10);draw();requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
